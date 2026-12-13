@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>J.A.R.V.I.S.</title>
+  <meta name="description" content="J.A.R.V.I.S. - holographic voice assistant HUD">
+  <meta name="theme-color" content="#01070d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body class="booting">
+
+  <!-- Background layers -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ============ BOOT SCREEN ============ -->
+  <div id="boot" class="boot">
+    <div class="boot-rings" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="boot-center">
+      <h1 class="boot-title">J.A.R.V.I.S.</h1>
+      <p class="boot-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+      <button id="bootBtn" class="boot-btn">INITIALIZE</button>
+      <div id="bootLog" class="boot-log"></div>
+      <div class="boot-bar"><div id="bootBar"></div></div>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-ring" aria-hidden="true"><i></i><i></i></div>
+        <div>
+          <div class="brand-name">J.A.R.V.I.S.</div>
+          <div class="brand-sub">JUST A RATHER VERY INTELLIGENT SYSTEM // v4.2</div>
+        </div>
+      </div>
+      <div class="indicators">
+        <div class="ind" id="indMic"><b></b>MIC</div>
+        <div class="ind" id="indWake"><b></b>WAKE</div>
+        <div class="ind" id="indAI"><b></b>AI CORE</div>
+        <div class="ind" id="indNet"><b></b>NET</div>
+        <div class="ind" id="indVoice"><b></b>VOICE</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnWake" title="Hands-free mode (say &quot;Jarvis&quot;)">
+          <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7v3l2 3H3l2-3v-3a7 7 0 0 1 7-7zm-2 15h4a2 2 0 0 1-4 0z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnMute" title="Mute / unmute voice">
+          <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+        <button class="icon-btn" id="btnFull" title="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="Settings">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 5.1-1.9-.3a6.9 6.9 0 0 1-.7 1.6l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.6.7l-.3 1.9h-2.2l-.3-1.9a6.9 6.9 0 0 1-1.6-.7l-1.6 1.1-1.6-1.6 1.1-1.6a6.9 6.9 0 0 1-.7-1.6l-1.9-.3v-2.2l1.9-.3c.2-.6.4-1.1.7-1.6L5.6 7.2l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.6-.7l.3-1.9h2.2l.3 1.9c.6.2 1.1.4 1.6.7l1.6-1.1 1.6 1.6-1.1 1.6c.3.5.5 1 .7 1.6l1.9.3z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <!-- ===== LEFT COLUMN ===== -->
+      <section class="col col-left">
+
+        <div class="panel" id="panelClock">
+          <div class="panel-head"><span>CHRONOMETER</span><em id="tzLabel">UTC</em></div>
+          <div class="clock-wrap">
+            <svg class="clock-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="trk" cx="60" cy="60" r="54"/>
+              <circle id="secArc" class="arc" cx="60" cy="60" r="54"/>
+              <circle class="trk thin" cx="60" cy="60" r="46"/>
+              <circle id="minArc" class="arc thin" cx="60" cy="60" r="46"/>
+            </svg>
+            <div class="clock-text">
+              <div id="clockTime" class="clock-time">00:00</div>
+              <div id="clockSec" class="clock-sec">00</div>
+            </div>
+          </div>
+          <div id="clockDate" class="clock-date">---</div>
+          <div class="calendar" id="calendar"></div>
+        </div>
+
+        <div class="panel" id="panelSys">
+          <div class="panel-head"><span>SYSTEM DIAGNOSTICS</span><em id="sysUptime">00:00:00</em></div>
+          <div class="gauges">
+            <div class="gauge" id="gCpu"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="40"/><circle class="bar" cx="50" cy="50" r="40"/></svg><b>--</b><span>CORE LOAD</span></div>
+            <div class="gauge" id="gMem"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="40"/><circle class="bar" cx="50" cy="50" r="40"/></svg><b>--</b><span>MEMORY</span></div>
+            <div class="gauge" id="gBat"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="40"/><circle class="bar" cx="50" cy="50" r="40"/></svg><b>--</b><span>POWER</span></div>
+          </div>
+          <dl class="sysinfo" id="sysInfo"></dl>
+          <div class="feed" id="feed" aria-live="polite"></div>
+        </div>
+
+      </section>
+
+      <!-- ===== CENTER ===== -->
+      <section class="col col-center">
+        <canvas id="tape" class="tape" aria-hidden="true"></canvas>
+        <div class="reactor-wrap" id="reactorWrap">
+          <canvas id="reactor" aria-hidden="true"></canvas>
+          <button class="core" id="coreBtn" title="Click or press Space to talk">
+            <span class="core-title">J.A.R.V.I.S.</span>
+            <span class="core-status" id="coreStatus">ONLINE</span>
+          </button>
+        </div>
+        <div class="caption">
+          <div id="captionUser" class="caption-user"></div>
+          <div id="captionJarvis" class="caption-jarvis"></div>
+        </div>
+      </section>
+
+      <!-- ===== RIGHT COLUMN ===== -->
+      <section class="col col-right">
+
+        <div class="panel" id="panelWeather">
+          <div class="panel-head"><span>ATMOSPHERICS</span><em id="wxPlace">LOCATING…</em></div>
+          <div class="wx-now">
+            <div class="wx-icon" id="wxIcon">◌</div>
+            <div>
+              <div class="wx-temp"><span id="wxTemp">--</span><sup>°C</sup></div>
+              <div class="wx-desc" id="wxDesc">AWAITING DATA</div>
+            </div>
+          </div>
+          <div class="wx-stats">
+            <div><span>FEELS</span><b id="wxFeels">--</b></div>
+            <div><span>HUMIDITY</span><b id="wxHum">--</b></div>
+            <div><span>WIND</span><b id="wxWind">--</b></div>
+          </div>
+          <div class="wx-days" id="wxDays"></div>
+        </div>
+
+        <div class="panel" id="panelGlobe">
+          <div class="panel-head"><span>GLOBAL POSITIONING</span><em id="geoCoords">--</em></div>
+          <canvas id="globe" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="panel" id="panelTasks">
+          <div class="panel-head"><span>TIMERS &amp; MEMORY</span><em id="taskCount">0</em></div>
+          <ul class="tasks" id="timerList"></ul>
+          <ul class="tasks notes" id="noteList"></ul>
+          <div class="empty" id="tasksEmpty">Say “set a timer for 5 minutes” or “take a note…”</div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Bottom console -->
+    <footer class="console panel">
+      <div class="console-log" id="log" aria-live="polite"></div>
+      <div class="console-row">
+        <canvas id="wave" class="wave" aria-hidden="true"></canvas>
+        <form id="cmdForm" class="cmd" autocomplete="off">
+          <span class="prompt">&gt;</span>
+          <input id="cmdInput" type="text" placeholder="Type a command or press SPACE to speak…" aria-label="Command">
+          <button type="button" id="micBtn" class="mic-btn" title="Talk (Space)">
+            <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm-6 9a6 6 0 0 0 12 0M12 18v3M8 21h8"/></svg>
+          </button>
+          <button type="submit" class="send-btn">EXECUTE</button>
+        </form>
+      </div>
+      <div class="chips" id="chips">
+        <button data-cmd="system status">SYSTEM STATUS</button>
+        <button data-cmd="what's the weather">WEATHER</button>
+        <button data-cmd="what time is it">TIME</button>
+        <button data-cmd="run a full diagnostic">DIAGNOSTIC</button>
+        <button data-cmd="tell me a joke">JOKE</button>
+        <button data-cmd="read my notes">NOTES</button>
+        <button data-cmd="help">HELP</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div id="settings" class="modal" hidden>
+    <div class="modal-card panel">
+      <div class="panel-head"><span>CONFIGURATION</span><button class="x" id="closeSettings" aria-label="Close">✕</button></div>
+      <form id="settingsForm" class="settings-grid">
+        <label>Address me as
+          <input name="title" placeholder="sir">
+        </label>
+        <label>Your name (optional)
+          <input name="name" placeholder="Tony">
+        </label>
+        <label class="wide">Claude API key <small>(enables the AI core: open conversation + live web search; stored only in this browser)</small>
+          <input name="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off">
+        </label>
+        <label>AI model
+          <select name="model">
+            <option value="claude-opus-5-5">Claude Opus 5.5 (smartest)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster)</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest)</option>
+          </select>
+        </label>
+        <label>Live web search
+          <select name="webSearch"><option value="1">On</option><option value="0">Off</option></select>
+        </label>
+        <label class="wide">Voice
+          <select name="voice" id="voiceSelect"></select>
+        </label>
+        <label>Speech rate <output id="rateOut"></output>
+          <input name="rate" type="range" min="0.6" max="1.6" step="0.05">
+        </label>
+        <label>Pitch <output id="pitchOut"></output>
+          <input name="pitch" type="range" min="0.5" max="1.5" step="0.05">
+        </label>
+        <label>Recognition language
+          <select name="lang">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-AU">English (AU)</option>
+            <option value="en-IN">English (IN)</option>
+          </select>
+        </label>
+        <label>Fallback city <small>(if location is blocked)</small>
+          <input name="city" placeholder="New York">
+        </label>
+        <label>HUD color
+          <select name="theme">
+            <option value="cyan">Arc cyan</option>
+            <option value="gold">Hot-rod gold</option>
+            <option value="red">Mark red</option>
+            <option value="green">Matrix green</option>
+            <option value="white">Ice white</option>
+          </select>
+        </label>
+        <label>Sound effects
+          <select name="sfx"><option value="1">On</option><option value="0">Off</option></select>
+        </label>
+        <div class="wide settings-actions">
+          <button type="button" id="testVoice" class="ghost-btn">TEST VOICE</button>
+          <button type="submit" class="send-btn">SAVE CONFIGURATION</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

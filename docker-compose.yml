@@ -1,0 +1,40 @@
+# One-command deployment on a small server (VPS) with automatic HTTPS:
+#   1. Point your domain's DNS (A record) to the server.
+#   2. cp .env.example .env   and set DOMAIN / PUBLIC_URL.
+#   3. docker compose up -d --build
+#   4. docker compose exec app node scripts/create-admin.js
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env}
+      TRUST_PROXY: "1"
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - kbros-data:/app/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  kbros-data:
+  caddy-data:
+  caddy-config:

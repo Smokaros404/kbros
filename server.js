@@ -8,6 +8,7 @@ import { createSessionStore } from './src/security/sessions.js';
 import { hashPassword, checkPasswordRules } from './src/security/password.js';
 import { username as checkUsername } from './src/validate.js';
 import { removeOrphans } from './src/images.js';
+import { seedDemo } from './src/demo.js';
 import { createApp } from './src/app.js';
 
 const config = loadConfig();
@@ -30,6 +31,19 @@ if (store.userCount() === 0) {
   } else {
     console.warn('No admin account yet. Create one with:  npm run create-admin');
   }
+}
+
+// Preview server: an empty menu gets the example products and a notice.
+if (config.previewMode && seedDemo(store) > 0) {
+  const s = store.getSettings();
+  if (!s.announcement) {
+    store.saveSettings({
+      ...s,
+      announcement: 'Προεπισκόπηση: ενδεικτικά προϊόντα και τιμές.',
+      announcement_en: 'Preview: example products and prices.'
+    });
+  }
+  console.log('PREVIEW_MODE: added example products.');
 }
 
 const app = createApp({ store, sessions, config });

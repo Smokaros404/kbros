@@ -56,7 +56,27 @@ refuses plain HTTP in production).
    [Caddy](https://caddyserver.com) gets and renews the HTTPS certificate automatically.
 3. Visit `https://your-domain/admin` and log in.
 
-### Option B: a Node.js host (Render, Railway, Fly.io, ...)
+### Option B: Render (quickest, works from a phone)
+
+1. Open <https://render.com/deploy?repo=https://github.com/Smokaros404/kbros>
+   and sign in (a GitHub account works).
+2. Render reads `render.yaml` and asks for **ADMIN_PASSWORD**: choose one
+   with at least 10 characters. The username is `owner`.
+3. Tap **Deploy**. After a few minutes the site is at
+   `https://kbros-xxxx.onrender.com` and the admin at `/admin`.
+
+This uses Render's **free plan as a preview**: the server sleeps after a while
+without visitors (the first visit then takes about a minute), and its files
+are reset whenever it restarts, so **changes made in the admin do not last**.
+`PREVIEW_MODE=true` refills the menu with example products after each restart
+and shows a notice in the admin.
+
+**Render with a disk (for the real site):** in the service's settings switch
+to a paid instance type, add a **Disk** with mount path `/var/data`, then set
+the environment variables `DATA_DIR=/var/data`, `PREVIEW_MODE=false` and
+`PUBLIC_URL` (your address), and redeploy. Products and photos are then kept.
+
+### Option C: another Node.js host (Railway, Fly.io, ...)
 
 - Start command: `npm start` (install command: `npm ci --omit=dev`).
 - Attach a **persistent disk/volume** and set `DATA_DIR` to its path,
@@ -78,6 +98,7 @@ refuses plain HTTP in production).
 | `SESSION_IDLE_HOURS` | `48` | Log out after this long without activity. |
 | `SESSION_MAX_DAYS` | `7` | Log out after this long in any case. |
 | `COOKIE_SECURE` | on in production | `false` only to test over plain HTTP on a local network. |
+| `PREVIEW_MODE` | off | `true` on a preview server whose files are reset on restart: fills an empty menu with examples and warns in the admin. |
 
 ## Backups
 
@@ -120,7 +141,7 @@ username to set a new one.
 ## Development
 
 ```bash
-npm test              # 43 automated tests (hours, validation, escaping, API security)
+npm test              # automated tests (hours, validation, escaping, API security)
 npm run dev           # restarts on server changes
 ```
 

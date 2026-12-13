@@ -20,6 +20,7 @@ const state = {
   products: [],
   settings: null,
   tab: 'products',
+  preview: false,
   search: '',
   dirty: false
 };
@@ -175,6 +176,7 @@ function showLogin(message) {
       const data = await api('POST', '/login', { username: username.value.trim(), password: password.value });
       state.user = data.user;
       state.csrf = data.csrfToken;
+      state.preview = !!data.preview;
       password.value = '';
       await loadData();
       showShell();
@@ -242,6 +244,9 @@ function showShell() {
           h('a', { class: 'btn btn-sm btn-ghost', href: '/', target: '_blank', rel: 'noopener' }, 'View site ↗'),
           h('button', { class: 'btn btn-sm', type: 'button', onclick: logout }, 'Log out')),
         tabs)),
+    state.preview ? h('div', { class: 'preview-note', role: 'note' },
+      'Preview server: changes are erased whenever the server restarts. ',
+      'To keep them, give the server a disk and turn off PREVIEW_MODE (see README).') : null,
     view);
   renderTab();
 }
@@ -869,6 +874,7 @@ async function start() {
     const data = await api('GET', '/session');
     state.user = data.user;
     state.csrf = data.csrfToken;
+    state.preview = !!data.preview;
     await loadData();
     showShell();
   } catch (err) {

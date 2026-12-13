@@ -53,6 +53,9 @@ export function loadConfig(env = process.env) {
     sessionIdleHours: int(env.SESSION_IDLE_HOURS, 48, 1, 24 * 30),
     sessionMaxDays: int(env.SESSION_MAX_DAYS, 7, 1, 90),
     timeZone: env.TIME_ZONE || 'Europe/Athens',
+    // Preview servers whose files are wiped on restart (e.g. Render's free
+    // plan): fill an empty menu with examples and warn in the admin.
+    previewMode: bool(env.PREVIEW_MODE, false),
     // Only used on first start, to create the owner account.
     bootstrapAdmin: env.ADMIN_USERNAME && env.ADMIN_PASSWORD
       ? { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }

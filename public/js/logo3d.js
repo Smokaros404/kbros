@@ -16,7 +16,9 @@
     const container = document.querySelector('[data-logo3d]');
     if (!container || !window.THREE) return;
 
-    const FONT_URL = '/vendor/three-r128/helvetiker_bold.typeface.json';
+    // Found next to this script, so the site also works under a sub-path.
+    const SCRIPT_URL = (document.currentScript && document.currentScript.src) || location.href;
+    const FONT_URL = new URL('../vendor/three-r128/helvetiker_bold.typeface.json', SCRIPT_URL).href;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const SPIN_SPEED = 0.45; // Radians per second

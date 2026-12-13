@@ -163,7 +163,7 @@ export function adminApi({ store, sessions, config }) {
     if (old) sessions.destroy(old);
     const { sid, csrf } = sessions.create(user.id);
     setCookie(res, sid);
-    res.json({ user: { username: user.username }, csrfToken: csrf });
+    res.json({ user: { username: user.username }, csrfToken: csrf, preview: config.previewMode });
   });
 
   router.post('/logout', ...auth, (req, res) => {
@@ -173,7 +173,7 @@ export function adminApi({ store, sessions, config }) {
   });
 
   router.get('/session', requireAuth, (req, res) => {
-    res.json({ user: { username: req.session.username }, csrfToken: req.session.csrf });
+    res.json({ user: { username: req.session.username }, csrfToken: req.session.csrf, preview: config.previewMode });
   });
 
   router.post('/password', ...auth, requireJson, async (req, res, next) => {

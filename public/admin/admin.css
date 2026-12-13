@@ -98,6 +98,7 @@ legend { font-weight: 800; font-size: 16px; padding: 0 8px; }
 .tab { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; cursor: pointer; font-weight: 600; color: var(--muted); }
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.preview-note { background: #3a2a06; border-bottom: 1px solid #6b5413; color: #ffe2a3; font-size: 13px; text-align: center; padding: 8px 16px; }
 .main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 120px; }
 .view-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .view-head h1 { font-size: 24px; font-weight: 800; margin-right: auto; }

@@ -1,0 +1,28 @@
+# Render Blueprint: one-click deploy of the Kbros site.
+#
+# This runs on Render's FREE plan as a preview: the server sleeps after a
+# while without visitors, and its files are reset whenever it restarts, so
+# changes made in the admin do not last (PREVIEW_MODE refills the menu with
+# example products). For the real site, see "Render with a disk" in README.md.
+services:
+  - type: web
+    name: kbros
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PREVIEW_MODE
+        value: "true"
+      - key: ADMIN_USERNAME
+        value: owner
+      # Render asks for this when you deploy. At least 10 characters.
+      - key: ADMIN_PASSWORD
+        sync: false

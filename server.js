@@ -33,16 +33,8 @@ if (store.userCount() === 0) {
   }
 }
 
-// Preview server: an empty menu gets the example products and a notice.
+// Preview server: an empty menu gets the example products.
 if (config.previewMode && seedDemo(store) > 0) {
-  const s = store.getSettings();
-  if (!s.announcement) {
-    store.saveSettings({
-      ...s,
-      announcement: 'Προεπισκόπηση: ενδεικτικά προϊόντα και τιμές.',
-      announcement_en: 'Preview: example products and prices.'
-    });
-  }
   console.log('PREVIEW_MODE: added example products.');
 }
 

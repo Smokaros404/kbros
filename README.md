@@ -176,4 +176,5 @@ from the Luckiest Guy font in `assets-src/`.
 
 - [Three.js](https://threejs.org) r128: MIT licence (`public/vendor/three-r128/LICENSE.txt`).
 - Luckiest Guy font by Astigmatic: Apache License 2.0 (`assets-src/LICENSE-LuckiestGuy.txt`).
+- Fira Sans and Fira Sans Extra Condensed (site lettering): SIL Open Font License 1.1 (`public/fonts/OFL.txt`).
 - Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

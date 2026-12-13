@@ -5,7 +5,8 @@
 //   - three.js r128 and the font are served from this site (/vendor/three-r128)
 //     instead of public CDNs, so the security policy can block other origins;
 //   - it renders inside the hero box ([data-logo3d]) instead of the whole
-//     window, and moves the camera back on narrow screens so nothing is cut off;
+//     window, with the camera moved in or out (same angle) so the spinning
+//     logo fills the box without being cut off;
 //   - it pauses while off-screen or in a background tab (saves phone battery);
 //   - with "reduce motion" turned on it shows a still front view;
 //   - the static image in the hero stays until the first full frame is drawn,
@@ -27,6 +28,7 @@
     let scene, camera, renderer, pivotGroup;
     const clock = new THREE.Clock();
     let samplePoints = []; // used to fit the camera to the logo
+    let aimY = 0.12;       // height the camera looks at (middle of the logo once measured)
     let running = false;
     let onScreen = true;
     let ready = false;     // typography loaded and first frame drawn
@@ -713,12 +715,26 @@
         pivotGroup.rotation.y = spin;
         pivotGroup.position.y = lift;
         pivotGroup.updateMatrixWorld(true);
+        if (samplePoints.length) {
+            let minY = Infinity, maxY = -Infinity;
+            for (const p of samplePoints) { minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
+            aimY = (minY + maxY) / 2;
+        }
+    }
+
+    // Same viewing angle as the original camera, moved closer or farther.
+    function placeCamera(scale) {
+        camera.position.set(
+            DEFAULT_CAM_POS.x * scale,
+            aimY + (DEFAULT_CAM_POS.y - 0.12) * scale,
+            DEFAULT_CAM_POS.z * scale
+        );
+        camera.lookAt(0, aimY, 0);
     }
 
     // Does the whole logo stay inside the view at every angle of the spin?
     function fits(scale) {
-        camera.position.copy(DEFAULT_CAM_POS).multiplyScalar(scale);
-        camera.lookAt(0, 0.12, 0);
+        placeCamera(scale);
         camera.updateMatrixWorld(true);
         camera.updateProjectionMatrix();
         const angles = reducedMotion ? 1 : 16;
@@ -736,22 +752,20 @@
         return true;
     }
 
-    // Keep the original camera when the logo fits; otherwise (narrow phone
-    // screens) move it straight back just far enough.
+    // Move the camera in or out until the spinning logo just fills the box.
     function resize() {
         const { w, h } = size();
         camera.aspect = w / h;
         let scale = 1;
-        if (samplePoints.length && !fits(1)) {
-            let lo = 1, hi = 4;
-            for (let i = 0; i < 14; i++) {
+        if (samplePoints.length) {
+            let lo = 0.35, hi = 4;
+            for (let i = 0; i < 16; i++) {
                 const mid = (lo + hi) / 2;
                 if (fits(mid)) hi = mid; else lo = mid;
             }
             scale = hi;
         }
-        camera.position.copy(DEFAULT_CAM_POS).multiplyScalar(scale);
-        camera.lookAt(0, 0.12, 0);
+        placeCamera(scale);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
     }

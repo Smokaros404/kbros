@@ -34,43 +34,41 @@ function mapEmbed(s, t) {
   return html`<div class="map"><iframe src="${src}" title="${t.mapTitle}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"></iframe></div>`;
 }
 
-function productCard(p, lang, t, { featured = false } = {}) {
+function menuItem(p, lang, t) {
   const name = pick(p, 'name', lang);
   const desc = pick(p, 'description', lang);
   const soldOut = !p.available;
-  if (featured) {
-    return html`
-      <article class="fav${soldOut ? ' is-soldout' : ''}">
-        ${p.image ? imageTag(p.image, name, { sizes: '(max-width: 600px) 70vw, 280px', cls: 'fav-img' }) : html`<div class="fav-img fav-ph" aria-hidden="true">${[...name][0] || ''}</div>`}
-        <div class="fav-body">
-          <h4 class="item-name">${name}</h4>
-          <p class="item-foot"><span class="price">${formatPrice(p.price_cents, lang)}</span>${soldOut ? html`<span class="tag tag-out">${t.soldOut}</span>` : ''}</p>
-        </div>
-      </article>`;
-  }
   return html`
-    <article class="item${soldOut ? ' is-soldout' : ''}">
-      <div class="item-body">
-        <h4 class="item-name">${name}${p.featured ? html` <span class="tag tag-fav" title="${t.favourite}">★<span class="sr">${t.favourite}</span></span>` : ''}</h4>
-        ${desc ? html`<p class="item-desc">${desc}</p>` : ''}
-        <p class="item-foot"><span class="price">${formatPrice(p.price_cents, lang)}</span>${soldOut ? html`<span class="tag tag-out">${t.soldOut}</span>` : ''}</p>
-      </div>
-      ${p.image ? imageTag(p.image, name, { sizes: '(max-width: 600px) 96px, 128px', cls: 'item-img' }) : ''}
-    </article>`;
+          <li class="item${p.image ? ' has-img' : ''}${soldOut ? ' is-soldout' : ''}">
+            ${p.image ? imageTag(p.image, name, { sizes: '84px', cls: 'item-img' }) : ''}
+            <div class="item-text">
+              <p class="item-line"><span class="item-name">${name}</span>${p.featured ? html`<span class="fav-mark" title="${t.favourite}"><span aria-hidden="true">★</span><span class="sr">${t.favourite}</span></span>` : ''}<span class="leader" aria-hidden="true"></span><span class="price">${formatPrice(p.price_cents, lang)}</span></p>
+              ${desc ? html`<p class="item-desc">${desc}</p>` : ''}
+              ${soldOut ? html`<p class="soldout">${t.soldOut}</p>` : ''}
+            </div>
+          </li>`;
 }
 
-function hoursTable(s, lang, t, today) {
+function favItem(p, lang, t) {
+  const name = pick(p, 'name', lang);
+  const soldOut = !p.available;
   return html`
-    <table class="hours">
-      <caption class="sr">${t.hoursTitle}</caption>
-      <tbody>
-        ${DAY_KEYS.map((key, i) => {
-          const d = s.hours[key];
-          const value = d.closed ? t.closed : `${d.open} – ${d.close}`;
-          return html`<tr${raw(i === today ? ' class="is-today"' : '')}><th scope="row">${DAY_NAMES[lang][i]}${i === today ? html` <span class="today">${t.today}</span>` : ''}</th><td>${value}</td></tr>`;
-        })}
-      </tbody>
-    </table>`;
+          <li class="fav${soldOut ? ' is-soldout' : ''}">
+            ${p.image ? imageTag(p.image, name, { sizes: '64px', cls: 'fav-img' }) : ''}
+            <span class="fav-name">${name}</span>
+            <span class="fav-price">${soldOut ? t.soldOut : formatPrice(p.price_cents, lang)}</span>
+          </li>`;
+}
+
+function hoursList(s, lang, t, today) {
+  return html`
+        <ul class="hours">
+          ${DAY_KEYS.map((key, i) => {
+            const d = s.hours[key];
+            const value = d.closed ? t.closed : `${d.open} – ${d.close}`;
+            return html`<li${raw(i === today ? ' class="is-today"' : '')}><span class="day">${DAY_NAMES[lang][i]}${i === today ? html` <span class="today">${t.today}</span>` : ''}</span><span class="leader" aria-hidden="true"></span><span class="time">${value}</span></li>`;
+          })}
+        </ul>`;
 }
 
 function structuredData(s, menu, baseUrl, lang) {
@@ -173,28 +171,27 @@ export function renderSite({ settings: s, menu, lang, baseUrl, asset, timeZone, 
     <a class="lang" href="${otherPath}" hreflang="${other}" lang="${other}" title="${t.switchLang}">${t.switchLangShort}</a>
   </div>
 </header>
-${announcement ? html`<div class="notice" role="note"><div class="wrap">${announcement}</div></div>` : ''}
+<div class="awning" aria-hidden="true"><div class="awning-cloth"></div></div>
+${announcement ? html`<p class="notice" role="note">${announcement}</p>` : ''}
 <main>
   <section class="hero" aria-labelledby="hero-title">
     <h1 id="hero-title" class="sr">${s.name}</h1>
     <div class="hero-logo" data-logo3d data-label="${s.name}">
-      <img class="hero-fallback" src="/img/logo-3d.webp" alt="${s.name}" width="1100" height="688" fetchpriority="high">
+      <img class="hero-fallback" src="/img/logo-3d.webp" alt="${s.name}" width="1100" height="550" fetchpriority="high">
     </div>
     <div class="hero-text wrap">
+      <p class="status ${status.open ? 'is-open' : 'is-closed'}" data-status data-lang="${lang}" data-tz="${timeZone}" data-hours="${JSON.stringify(s.hours)}" aria-live="polite"><strong data-status-label>${statusText.label}</strong><span data-status-detail>${statusText.detail ? ` · ${statusText.detail}` : ''}</span></p>
       ${tagline ? html`<p class="tagline">${tagline}</p>` : ''}
-      <p class="status ${status.open ? 'is-open' : 'is-closed'}" data-status data-lang="${lang}" data-tz="${timeZone}" data-hours="${JSON.stringify(s.hours)}" aria-live="polite">
-        <span class="dot" aria-hidden="true"></span><strong data-status-label>${statusText.label}</strong><span data-status-detail>${statusText.detail ? ` · ${statusText.detail}` : ''}</span>
+      <p class="hero-cta">
+        <a class="btn" href="#menu">${t.seeMenu}</a>
+        ${directions ? html`<a class="link-arrow" href="${safeHref(directions)}" target="_blank" rel="noopener noreferrer">${t.directions} <span aria-hidden="true">→</span></a>` : ''}
       </p>
-      <div class="hero-cta">
-        <a class="btn btn-red" href="#menu">${t.seeMenu}</a>
-        ${directions ? html`<a class="btn btn-ghost" href="${safeHref(directions)}" target="_blank" rel="noopener noreferrer">${icon('pin')}${t.directions}</a>` : ''}
-      </div>
     </div>
   </section>
 
   <section id="menu" class="menu" aria-labelledby="menu-title">
     <div class="wrap">
-      <h2 id="menu-title" class="section-title">${t.menuTitle}</h2>
+      <h2 id="menu-title" class="menu-title">${t.menuTitle}</h2>
       ${menu.length === 0 ? html`<p class="empty">${t.menuEmpty}</p>` : html`
       <nav class="cat-nav" aria-label="${t.categories}">
         <div class="cat-nav-in">
@@ -203,47 +200,51 @@ ${announcement ? html`<div class="notice" role="note"><div class="wrap">${announ
       </nav>
       ${favourites.length ? html`
       <section class="favs" aria-labelledby="favs-title">
-        <h3 id="favs-title" class="cat-title"><span class="star" aria-hidden="true">★</span> ${t.favourites}</h3>
-        <div class="fav-row">${favourites.map((p) => productCard(p, lang, t, { featured: true }))}</div>
+        <h3 id="favs-title" class="favs-title">${t.favourites}</h3>
+        <ul class="fav-list">${favourites.map((p) => favItem(p, lang, t))}
+        </ul>
       </section>` : ''}
+      <div class="cats">
       ${menu.map((c) => html`
-      <section class="cat" id="cat-${c.id}" data-cat="${c.id}" aria-labelledby="cat-${c.id}-title">
-        <h3 class="cat-title" id="cat-${c.id}-title">${pick(c, 'name', lang)}</h3>
-        <div class="items">${c.products.map((p) => productCard(p, lang, t))}</div>
-      </section>`)}`}
+        <section class="cat" id="cat-${c.id}" data-cat="${c.id}" aria-labelledby="cat-${c.id}-title">
+          <h3 class="cat-title" id="cat-${c.id}-title"><span>${pick(c, 'name', lang)}</span></h3>
+          <ul class="items">${c.products.map((p) => menuItem(p, lang, t))}
+          </ul>
+        </section>`)}
+      </div>`}
     </div>
   </section>
 
   <section class="info" aria-label="${t.contactTitle}">
     <div class="wrap info-grid">
-      <div class="panel" id="hours">
-        <h2 class="panel-title">${t.hoursTitle}</h2>
-        ${hoursTable(s, lang, t, zoned.day)}
-        ${hoursNote ? html`<p class="muted note">${hoursNote}</p>` : ''}
+      <div class="info-col" id="hours">
+        <h2 class="info-title"><span>${t.hoursTitle}</span></h2>
+        ${hoursList(s, lang, t, zoned.day)}
+        ${hoursNote ? html`<p class="note">${hoursNote}</p>` : ''}
       </div>
-      <div class="panel" id="location">
-        <h2 class="panel-title">${t.locationTitle}</h2>
-        ${address ? html`<p class="address">${icon('pin')}<span>${address}</span></p>` : ''}
+      <div class="info-col" id="location">
+        <h2 class="info-title"><span>${t.locationTitle}</span></h2>
+        ${address ? html`<p class="address">${address}</p>` : ''}
         ${mapEmbed(s, t)}
-        ${directions ? html`<a class="btn btn-ghost btn-block" href="${safeHref(directions)}" target="_blank" rel="noopener noreferrer">${t.openInMaps}</a>` : ''}
+        ${directions ? html`<p><a class="link-arrow" href="${safeHref(directions)}" target="_blank" rel="noopener noreferrer">${t.openInMaps} <span aria-hidden="true">→</span></a></p>` : ''}
       </div>
-      ${hasContact ? html`<div class="panel" id="contact">
-        <h2 class="panel-title">${t.contactTitle}</h2>
+      ${hasContact ? html`<div class="info-col" id="contact">
+        <h2 class="info-title"><span>${t.contactTitle}</span></h2>
         <ul class="contact">
           ${s.phone ? html`<li><a href="${safeHref(phoneHref)}">${icon('phone')}<span>${s.phone}</span></a></li>` : ''}
           ${s.email ? html`<li><a href="${safeHref(`mailto:${s.email}`)}">${icon('email')}<span>${s.email}</span></a></li>` : ''}
           ${s.instagram ? html`<li><a href="${safeHref(`https://www.instagram.com/${s.instagram}/`)}" target="_blank" rel="noopener noreferrer">${icon('instagram')}<span>@${s.instagram}</span></a></li>` : ''}
           ${s.facebook ? html`<li><a href="${safeHref(s.facebook)}" target="_blank" rel="noopener noreferrer">${icon('facebook')}<span>Facebook</span></a></li>` : ''}
         </ul>
-        ${about ? html`<h3 class="about-title">${t.aboutTitle}</h3><p class="about">${about}</p>` : ''}
+        ${about ? html`<p class="about">${about}</p>` : ''}
       </div>` : ''}
     </div>
   </section>
 </main>
 <footer class="footer">
   <div class="wrap footer-in">
-    <img src="/favicon.svg" alt="" width="28" height="28">
-    <span>© ${String(now.getFullYear())} ${s.name} · ${t.footer}</span>
+    <img src="/img/wordmark.svg" alt="${s.name}" width="86" height="36">
+    <span>${t.footer} · © ${String(now.getFullYear())}</span>
     <a href="${otherPath}" hreflang="${other}" lang="${other}">${t.switchLang}</a>
   </div>
 </footer>

@@ -236,7 +236,8 @@ function showShell() {
     }, label)));
 
   view = h('main', { class: 'main', id: 'view' });
-  clear(app).append(
+  // append() skips empty parts (the preview note is often absent).
+  append(clear(app), [
     h('header', { class: 'bar' },
       h('div', { class: 'bar-in' },
         h('div', { class: 'bar-brand' }, h('img', { src: '/img/wordmark.svg', alt: 'Kbros', width: 72, height: 30 }), 'Admin'),
@@ -247,7 +248,7 @@ function showShell() {
     state.preview ? h('div', { class: 'preview-note', role: 'note' },
       'Preview server: changes are erased whenever the server restarts. ',
       'To keep them, give the server a disk and turn off PREVIEW_MODE (see README).') : null,
-    view);
+    view]);
   renderTab();
 }
 
@@ -312,7 +313,7 @@ function renderProducts() {
       if (q && visible.length === 0) continue;
       shown += visible.length;
       list.append(h('section', { class: 'group' },
-        h('h2', { class: 'group-title' }, c.name, c.name_en ? h('span', { class: 'count' }, `· ${c.name_en}`) : null,
+        h('h2', { class: 'group-title' }, h('span', { lang: 'el' }, c.name), c.name_en ? h('span', { class: 'count' }, `· ${c.name_en}`) : null,
           h('span', { class: 'count' }, `(${items.length})`)),
         visible.length
           ? h('div', { class: 'rows' }, visible.map((p) => productRow(p, items, !q)))

@@ -82,7 +82,7 @@ export function createApp({ store, sessions, config }) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (typeof req.query.v === 'string' && /^[a-f0-9]{12}$/.test(req.query.v)) {
       res.set('Cache-Control', 'public, max-age=31536000, immutable');
-    } else if (req.path.startsWith('/vendor/')) {
+    } else if (req.path.startsWith('/vendor/') || req.path.startsWith('/fonts/')) {
       res.set('Cache-Control', 'public, max-age=604800');
     } else if (req.path.startsWith('/img/') || /^\/favicon/.test(req.path)) {
       res.set('Cache-Control', 'public, max-age=86400');

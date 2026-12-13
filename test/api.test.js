@@ -102,6 +102,7 @@ describe('public pages', () => {
     const body = await res.text();
     assert.match(body, /<html lang="el">/);
     assert.match(body, /\/vendor\/three-r128\/three\.min\.js/);
+    assert.match(body, /<a class="admin-link" href="\/admin" rel="nofollow">Admin<\/a>/);
     assert.ok(!/<script>(?!<\/script>)/.test(body.replace(/<script type="application\/ld\+json">/g, '')), 'no inline scripts');
   });
 

@@ -245,7 +245,10 @@ ${announcement ? html`<p class="notice" role="note">${announcement}</p>` : ''}
   <div class="wrap footer-in">
     <img src="/img/wordmark.svg" alt="${s.name}" width="86" height="36">
     <span>${t.footer} · © ${String(now.getFullYear())}</span>
-    <a href="${otherPath}" hreflang="${other}" lang="${other}">${t.switchLang}</a>
+    <nav class="footer-links" aria-label="${t.footer}">
+      <a href="${otherPath}" hreflang="${other}" lang="${other}">${t.switchLang}</a>
+      <a class="admin-link" href="/admin" rel="nofollow">Admin</a>
+    </nav>
   </div>
 </footer>
 <script type="module" src="${asset('/js/site.js')}"></script>

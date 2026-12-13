@@ -170,7 +170,8 @@ const Voice = (() => {
       const said = clean(text);
       if (!canSpeak || muted || !said) { resolve(); return; }
       const session = ++speakSession;
-      speechSynthesis.cancel();
+      // Cancelling an idle engine can swallow the next utterance on Safari/Chrome.
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       speaking = true;
       if (active) { try { rec.abort(); } catch (e) {} }
       on.state({ speaking: true, active: false, wake, listening: false });
@@ -254,5 +255,10 @@ const Voice = (() => {
     },
     speak,
     stopSpeaking,
+    // iOS only lets a page speak after speech has started inside a tap: call from a click handler.
+    prime() {
+      if (!canSpeak) return;
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+    },
   };
 })();

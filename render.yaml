@@ -1,0 +1,13 @@
+# Render Blueprint: deploys the J.A.R.V.I.S. web app as a free static site.
+services:
+  - type: web
+    name: jarvis
+    runtime: static
+    branch: claude/optimistic-hopper-8wccih
+    buildCommand: echo "Static site - no build step"
+    staticPublishPath: ./jarvis
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /*
+        name: Permissions-Policy
+        value: microphone=(self), geolocation=(self)

@@ -7,6 +7,7 @@ const App = (() => {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = (n) => String(n).padStart(2, '0');
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const touch = window.matchMedia?.('(pointer: coarse)').matches;
 
   // ---------- settings ----------
   const DEFAULTS = {
@@ -507,7 +508,9 @@ const App = (() => {
     HUD.remeasure();
     setTimeout(() => bootEl.remove(), 1100);
     feed('SYS> boot sequence complete');
-    log('sys', 'J.A.R.V.I.S. online. Press SPACE or click the core to talk, or type below. Say "help" for commands.');
+    log('sys', touch
+      ? 'J.A.R.V.I.S. online. Tap the core or the mic to talk, or type below. Say "help" for commands.'
+      : 'J.A.R.V.I.S. online. Press SPACE or click the core to talk, or type below. Say "help" for commands.');
 
     const wxP = refreshWeather();
     if (!skip) {
@@ -531,8 +534,8 @@ const App = (() => {
       $('cmdInput').value = '';
       run(v);
     });
-    $('micBtn').addEventListener('click', () => { SFX.unlock(); Voice.listenOnce(); });
-    $('coreBtn').addEventListener('click', () => { SFX.unlock(); Voice.listenOnce(); });
+    $('micBtn').addEventListener('click', () => { SFX.unlock(); Voice.prime(); Voice.listenOnce(); });
+    $('coreBtn').addEventListener('click', () => { SFX.unlock(); Voice.prime(); Voice.listenOnce(); });
     $('btnWake').addEventListener('click', () => { SFX.click(); if (Voice.wake) { setWake(false); say(`Hands-free mode off, ${settings.title}.`); } else setWake(true); });
     $('btnMute').addEventListener('click', () => { SFX.click(); setMuted(!settings.muted); log('sys', settings.muted ? 'Voice output muted.' : 'Voice output on.'); });
     $('btnFull').addEventListener('click', () => { SFX.click(); fullscreen(!document.fullscreenElement); });
@@ -595,11 +598,12 @@ const App = (() => {
       b.addEventListener('chargingchange', up);
     }).catch(() => {});
     tickSystem();
+    if (touch) $('cmdInput').placeholder = 'Type a command or tap the mic…';
     if (!Voice.supported.recognition) $('cmdInput').placeholder = 'Type a command… (voice input needs Chrome, Edge or Safari)';
 
     const skip = /[?&]skipboot/.test(location.search);
     if (skip) boot(true);
-    else $('bootBtn').addEventListener('click', () => boot(false), { once: true });
+    else $('bootBtn').addEventListener('click', () => { Voice.prime(); boot(false); }, { once: true });
   }
 
   document.addEventListener('DOMContentLoaded', init);
